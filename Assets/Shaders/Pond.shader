@@ -141,6 +141,7 @@ Shader "Atrio/Pond"
                 float4 positionOS : POSITION;
                 float2 uv : TEXCOORD0;
                 float3 normalOS : NORMAL;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             struct Varyings
@@ -149,11 +150,14 @@ Shader "Atrio/Pond"
                 float2 uv : TEXCOORD0;
                 float3 positionWS : TEXCOORD1;
                 float3 normalWS : TEXCOORD2;
+                UNITY_VERTEX_OUTPUT_STEREO
             };
 
             Varyings vert(Attributes input)
             {
                 Varyings output;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
                 output.positionWS = TransformObjectToWorld(input.positionOS.xyz);
                 output.positionCS = TransformWorldToHClip(output.positionWS);
                 output.uv = input.uv;
@@ -163,6 +167,9 @@ Shader "Atrio/Pond"
 
             half4 frag(Varyings input) : SV_Target
             {
+                // Screen-space inputs (SSAO, SSR, SCGI, Forward+ clusters) are per-eye in XR.
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+
                 float3 geomNormalWS = normalize(input.normalWS);
                 float3 normalWS = PondNormalWS(input.uv, geomNormalWS);
 
@@ -221,6 +228,7 @@ Shader "Atrio/Pond"
                 float4 positionOS : POSITION;
                 float2 uv : TEXCOORD0;
                 float3 normalOS : NORMAL;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             struct Varyings
@@ -228,11 +236,14 @@ Shader "Atrio/Pond"
                 float4 positionCS : SV_POSITION;
                 float2 uv : TEXCOORD0;
                 float3 normalWS : TEXCOORD1;
+                UNITY_VERTEX_OUTPUT_STEREO
             };
 
             Varyings vert(Attributes input)
             {
                 Varyings output;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
                 output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
                 output.uv = input.uv;
                 output.normalWS = TransformObjectToWorldNormal(input.normalOS);
@@ -241,6 +252,8 @@ Shader "Atrio/Pond"
 
             half4 frag(Varyings input) : SV_Target
             {
+                UNITY_SETUP_STEREO_EYE_INDEX_POST_VERTEX(input);
+
                 float3 normalWS = PondNormalWS(input.uv, normalize(input.normalWS));
 
                 #if defined(_GBUFFER_NORMALS_OCT)
@@ -272,12 +285,28 @@ Shader "Atrio/Pond"
             #pragma vertex vert
             #pragma fragment frag
 
-            float4 vert(float4 positionOS : POSITION) : SV_POSITION
+            struct Attributes
             {
-                return TransformObjectToHClip(positionOS.xyz);
+                float4 positionOS : POSITION;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
+            };
+
+            struct Varyings
+            {
+                float4 positionCS : SV_POSITION;
+                UNITY_VERTEX_OUTPUT_STEREO
+            };
+
+            Varyings vert(Attributes input)
+            {
+                Varyings output;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
+                output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
+                return output;
             }
 
-            half frag() : SV_Target
+            half frag(Varyings input) : SV_Target
             {
                 return 0;
             }

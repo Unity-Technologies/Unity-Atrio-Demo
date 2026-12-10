@@ -75,7 +75,7 @@ Birds flock and settle around the courtyard, butterflies flutter between the pla
 
 ### Requirements
 
-- **Unity 6.7** (`6000.7.0b8` or later). Install it from the Unity Hub.
+- **Unity 6.7** (`6000.7.0f1` LTS or later). Install it from the Unity Hub.
 - **Universal Render Pipeline** `17.7.0` (resolved automatically from the project manifest).
 
 ### Open and play
@@ -85,6 +85,33 @@ Birds flock and settle around the courtyard, butterflies flutter between the pla
 3. Press **Play**. You start just outside the courtyard's entrance door.
 
 ![The entrance door, where the player starts](Documentation/Images/atrio-entrance.jpg)
+
+### Using the Asset Store version
+
+The steps above are for this repository, which is a complete Unity project with its Project Settings included. The [**Asset Store** version](https://assetstore.unity.com/packages/3d/environments/atrio-3d-stylized-sample-project-426254) is a `.unitypackage` that you import into a project of your own, and a package can't carry Project Settings. So after importing it there's one extra step:
+
+1. Import the Atrio package into a URP project made with the Unity version above.
+2. Run **Tools > Atrio > Apply Project Settings**. Do this once, right after importing, **before you open the scene**.
+3. Open the scene **`Assets/Atrio/AtrioScenes/Atrio.unity`** and press **Play**.
+
+The tool applies the settings Atrio depends on:
+
+- the default render pipeline and URP global settings
+- the four quality levels, with their URP assets
+- the Player layer, and the `FlashlightGeometry` and `NoSCGIContribution` rendering layers
+- the `Raw` mesh buffer target that SCGI needs
+- the `Keep All` BatchRendererGroup variants setting that the GPU Resident Drawer needs
+- the 1/30 s fixed timestep
+- the project-wide input actions
+- the build scene
+
+It reports what it changed in the Console and lists anything it couldn't apply under **Needs your attention**. It's safe to run more than once.
+
+If you skip this step, the scene can look almost black, washed out or too dark in the shadows, materials can show up pink, and the player may not move. You may also see Console warnings such as `Quality level "Desktop_Low" is not available on this platform`. Run the tool and these go away.
+
+> **Note:** If the Console says the Input System package isn't active, open **Edit > Project Settings > Player**, set **Active Input Handling** to **Input System Package (New)**, let the Editor restart, then run **Apply Project Settings** again.
+
+The package also includes its own README, at `Assets/Atrio/README.md`, with more detail on what each setting fixes.
 
 ### Controls
 
@@ -120,10 +147,30 @@ Each platform has a **High** and a **Low** quality level, and Atrio picks one au
 |---|---|---|---|
 | `Desktop_High` | 1.0 | 4096 / 4096 | High |
 | `Desktop_Low` | 0.7 | 2048 / 2048 | Medium |
-| `Mobile_High` | 0.5 | 2048 / 1024 | Medium |
+| `Mobile_High` | 0.5 | 2048 / none | Medium |
 | `Mobile_Low` | 0.4 | 2048 / none | Low |
 
 Each level has its own URP asset (`RPAsset_*`) and volume profile (`VolumeProfile_*`), and all four render with Forward+ through the same renderer, `Renderer_Common`. `VolumeProfile_Mobile_High` is the project's default profile; the others override only what's different: the SCGI and SSR settings on every other level, plus GTAO on `Desktop_High` and Bloom, which is turned off, on `Mobile_Low`.
+
+#### What `Mobile_Low` changes compared to `Mobile_High`
+
+If you're tuning your own Android settings, this is everything the Low mobile level's URP asset (`RPAsset_Mobile_Low`) and volume profile (`VolumeProfile_Mobile_Low`) turn off or scale down. Anything in them that isn't listed is the same on both levels, including the GTAO settings, shadow cascades and distance, and the GPU Resident Drawer.
+
+| Setting | `Mobile_High` | `Mobile_Low` | Where it's set |
+|---|---|---|---|
+| Render scale (STP upscaling) | 0.5 | 0.4 | `RPAsset_Mobile_*` |
+| Soft shadow quality | Medium | Low | `RPAsset_Mobile_*` |
+| Bloom | On | **Off** (intensity 0) | `VolumeProfile_Mobile_Low` |
+| SSR roughness filter | On | **Off** | `VolumeProfile_Mobile_Low` |
+| SSR object thickness | 0.1 | 0.15 | `VolumeProfile_Mobile_Low` |
+| SCGI screen filtering lookup samples | 12 | 4 | `VolumeProfile_Mobile_Low` |
+| SCGI screen filtering denoising passes | 3 | 2 | `VolumeProfile_Mobile_Low` |
+| SCGI punctual light candidates | 4 | 3 | `VolumeProfile_Mobile_Low` |
+| SCGI temporal smoothing | 0.65 | 0.8 (reuses more of the previous frames) | `VolumeProfile_Mobile_Low` |
+| SCGI defrag count | 16 | 20 | `VolumeProfile_Mobile_Low` |
+| SCGI warmup sample multiplier | 2 | 3 | `VolumeProfile_Mobile_Low` |
+
+Most of the savings come from rendering fewer pixels and the cheaper SCGI screen filtering. Neither mobile level renders shadows for additional lights. The last two SCGI rows go the other way: `Mobile_Low` uses slightly higher values there.
 
 How the level is chosen (see `Assets/Scripts/QualityTiers` and `Assets/Settings/Resources/QualityTierSettings.asset`):
 

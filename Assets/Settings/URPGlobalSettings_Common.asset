@@ -125,36 +125,9 @@ MonoBehaviour:
       - rid: 649774568224325632
       - rid: 552786272545669120
       - rid: 552786272545669121
+      - rid: 1495463564552175616
     m_RuntimeSettings:
-      m_List:
-      - rid: 9001670353970266268
-      - rid: 9001670353970266270
-      - rid: 9001670353970266273
-      - rid: 9001670353970266274
-      - rid: 9001670353970266275
-      - rid: 9001670353970266276
-      - rid: 9001670353970266277
-      - rid: 9001670353970266279
-      - rid: 9001670353970266280
-      - rid: 9001670353970266281
-      - rid: 9001670353970266282
-      - rid: 9001670353970266283
-      - rid: 9001670353970266287
-      - rid: 9001670353970266289
-      - rid: 9001670353970266293
-      - rid: 9001670353970266295
-      - rid: 9001670353970266296
-      - rid: 9001670353970266297
-      - rid: 9001670353970266298
-      - rid: 9001670353970266299
-      - rid: 9001670353970266300
-      - rid: 9001670353970266304
-      - rid: 9001670353970266305
-      - rid: 9001670353970266306
-      - rid: 9001670353970266308
-      - rid: 9001670353970266311
-      - rid: 552786272545669120
-      - rid: 552786272545669121
+      m_List: []
   m_AssetVersion: 14
   m_ObsoleteDefaultVolumeProfile: {fileID: 0}
   m_RenderingLayerNames:
@@ -205,6 +178,11 @@ MonoBehaviour:
         m_VolumeVoxelizationCS: {fileID: 7200000, guid: 4db526993be047f3beddd1bdb473987c, type: 3}
         m_ApplyVolumetricFogPS: {fileID: 4800000, guid: 626ea649d972a4024a222609afe7c0aa, type: 3}
         m_ScreenSpaceMultipleScatteringPS: {fileID: 4800000, guid: 8adee7bc8c4d44d3aea47ab223d28034, type: 3}
+    - rid: 1495463564552175616
+      type: {class: URPLightFalloffSettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.Runtime}
+      data:
+        m_Version: 1
+        m_LightFalloffMode: 0
     - rid: 9001670353970266268
       type: {class: Shadow2DGeometrySettings, ns: UnityEngine.Rendering.Universal, asm: Unity.RenderPipelines.Universal.2D.Runtime}
       data:

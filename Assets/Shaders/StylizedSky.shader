@@ -84,6 +84,7 @@ Shader "Atrio/StylizedSky"
             struct Attributes
             {
                 float4 positionOS : POSITION;
+                UNITY_VERTEX_INPUT_INSTANCE_ID
             };
 
             struct Varyings
@@ -99,11 +100,14 @@ Shader "Atrio/StylizedSky"
                 nointerpolation half4 cloudShadow   : TEXCOORD7; // w: rim exponent
                 nointerpolation half4 cloudLit      : TEXCOORD8; // w: 1 / cloud edge width
                 nointerpolation half3 cloudRim      : TEXCOORD9;
+                UNITY_VERTEX_OUTPUT_STEREO
             };
 
             Varyings Vert(Attributes input)
             {
                 Varyings output;
+                UNITY_SETUP_INSTANCE_ID(input);
+                UNITY_INITIALIZE_VERTEX_OUTPUT_STEREO(output);
                 output.positionCS = TransformObjectToHClip(input.positionOS.xyz);
                 output.viewDir = input.positionOS.xyz;
 
